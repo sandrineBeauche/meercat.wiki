@@ -68,12 +68,27 @@ in the test `initiator forwarder sink`.
 
 ### The messages
 
-We use `StringSend` and `StringBack`, which are type aliases for `SimpleSend<String>`
-and `SimpleBack<String>` provided by Meercat for simple use cases:
+Meercat provides ready-to-use message classes for simple use cases.
+`StringSend` and `StringBack` carry `String` values:
 ```kotlin
-typealias StringSend = SimpleSend<String>
-typealias StringBack = SimpleBack<String>
+data class StringSend(override var value: String, override var sender: SendSource) 
+    : SimpleSend<String>(value, sender)
+
+data class StringBack(override val send: StringSend) 
+    : SimpleBack<String>(send)
 ```
+
+Similarly, `IntSend` and `IntBack` carry `Int` values:
+```kotlin
+data class IntSend(override var value: Int, override var sender: SendSource) 
+    : SimpleSend<Int>(value, sender)
+
+data class IntBack(override val send: SimpleSend<Int>) 
+    : SimpleBack<Int>(send)
+```
+
+For your own use cases, you can create your own message classes by extending
+`SimpleSend<T>` and `SimpleBack<T>` with any type `T`.
 
 ### The nodes
 
